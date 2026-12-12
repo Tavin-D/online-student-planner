@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -51,7 +50,7 @@
             <div class="col-md-4">
                 <div class="planner-card">
                     <h2>Completed</h2>
-                    <p class="display-6" id="completed-count">5</p>
+                    <p class="display-6" id="completed-count" aria-live="polite">0</p>
                     <p>Assignments finished</p>
                 </div>
             </div>
@@ -103,5 +102,28 @@
 
     <!-- Custom JavaScript -->
     <script src="js/script.js" defer></script>
+
+    <!-- Update the completed assignment count from saved data -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const completedCount = document.getElementById("completed-count");
+
+            if (completedCount) {
+                try {
+                    const savedAssignments = JSON.parse(
+                        localStorage.getItem("studentPlannerCompleted") || "[]"
+                    );
+
+                    completedCount.textContent = Array.isArray(savedAssignments)
+                        ? savedAssignments.length
+                        : 0;
+
+                } catch (error) {
+                    completedCount.textContent = "0";
+                    console.error("Could not load completed assignments:", error);
+                }
+            }
+        });
+    </script>
 </body>
 </html>
