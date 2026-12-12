@@ -1,4 +1,3 @@
-
 # Online Student Planner
 
 ## Project Description
@@ -79,13 +78,7 @@ An internet connection is needed for Bootstrap and the external quote API.
 
 ## Screenshots
 
-Add screenshots of the following pages to show the finished website:
-
-- Dashboard page
-- Assignments page
-- Study Planner page
-
-Save the screenshots in the `images` folder and insert them below.
+The screenshots below show the finished Dashboard, Assignments, and Study Planner pages.
 
 ### Dashboard Screenshot
 
