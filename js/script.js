@@ -1,5 +1,4 @@
 
-
 // Wait until the page is fully loaded before running JavaScript.
 document.addEventListener("DOMContentLoaded", function () {
 
@@ -25,7 +24,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const data = await response.json();
 
-            // Display the quote and its author.
             studyTip.textContent =
                 '"' + data.quote + '" — ' + data.author;
 
@@ -57,7 +55,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const completedStorageKey = "studentPlannerCompleted";
 
-    // Get a consistent identifier for each assignment.
     function getAssignmentId(row) {
         return Array.from(row.cells)
             .map(function (cell) {
@@ -66,7 +63,6 @@ document.addEventListener("DOMContentLoaded", function () {
             .join("|");
     }
 
-    // Save completed assignments in localStorage.
     function saveCompletedAssignments() {
         if (!assignmentList) return;
 
@@ -84,7 +80,6 @@ document.addEventListener("DOMContentLoaded", function () {
         );
     }
 
-    // Restore completed assignments when the page loads.
     function loadCompletedAssignments() {
         if (!assignmentList) return;
 
@@ -103,7 +98,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    // Update an assignment to completed.
     function markAssignmentCompleted(row) {
         row.dataset.status = "Completed";
 
@@ -123,7 +117,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    // Search assignments and filter by their status.
     function filterAssignments() {
         if (!assignmentList || !searchInput || !statusFilter) return;
 
@@ -163,7 +156,6 @@ document.addEventListener("DOMContentLoaded", function () {
         statusFilter.addEventListener("change", filterAssignments);
     }
 
-    // Use one click listener to handle completion buttons.
     if (assignmentList) {
         assignmentList.addEventListener("click", function (event) {
             if (event.target.classList.contains("complete-btn")) {
@@ -180,17 +172,22 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // -------------------------------
-    // STUDY PLANNER: Add study sessions
+    // STUDY PLANNER: Manage study sessions
     // -------------------------------
 
     const studyForm = document.getElementById("study-form");
     const sessionList = document.getElementById("study-session-list");
-
     const sessionStorageKey = "studentPlannerSessions";
+
+    const progressBar = document.getElementById("weekly-progress-bar");
+    const progressContainer = document.getElementById("weekly-progress");
+    const progressText = document.getElementById("weekly-progress-text");
+
+    const weeklyGoal = 8;
 
     if (studyForm && sessionList) {
 
-        // Create an error message area under the form.
+        // Create an accessible error message area.
         let formError = document.getElementById("study-form-error");
 
         if (!formError) {
@@ -201,7 +198,78 @@ document.addEventListener("DOMContentLoaded", function () {
             studyForm.appendChild(formError);
         }
 
-        // Display saved study sessions.
+        // Check whether a session date falls within the current week.
+        function isThisWeek(dateString) {
+            const parts = dateString.split("-").map(Number);
+            const sessionDate = new Date(parts[0], parts[1] - 1, parts[2]);
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            const startOfWeek = new Date(today);
+            const day = startOfWeek.getDay();
+
+            startOfWeek.setDate(startOfWeek.getDate() - ((day + 6) % 7));
+
+            const endOfWeek = new Date(startOfWeek);
+            endOfWeek.setDate(endOfWeek.getDate() + 6);
+
+            return sessionDate >= startOfWeek && sessionDate <= endOfWeek;
+        }
+
+        // Calculate and display weekly study progress.
+        function updateWeeklyProgress() {
+            if (!progressBar || !progressContainer || !progressText) return;
+
+            try {
+                const savedSessions = JSON.parse(
+                    localStorage.getItem(sessionStorageKey) || "[]"
+                );
+
+                const weeklyHours = savedSessions.reduce(function (total, session) {
+                    if (session.date && isThisWeek(session.date)) {
+                        return total + (Number(session.duration) || 0);
+                    }
+
+                    return total;
+                }, 0);
+
+                const roundedHours = Math.round(weeklyHours * 100) / 100;
+                const percentage = Math.min((roundedHours / weeklyGoal) * 100, 100);
+
+                progressBar.style.width = percentage + "%";
+                progressBar.textContent = roundedHours + " of " + weeklyGoal + " hours";
+
+                progressContainer.setAttribute(
+                    "aria-valuenow",
+                    Math.min(roundedHours, weeklyGoal)
+                );
+
+                progressText.textContent =
+                    "You have studied " + roundedHours +
+                    " of your " + weeklyGoal + " weekly goal hours.";
+
+            } catch (error) {
+                console.error("Could not update weekly progress:", error);
+            }
+        }
+
+        // Display a saved study session.
+        function displayStudySession(session) {
+            const newSession = document.createElement("li");
+
+            const duration = Number(session.duration) || 0;
+
+            newSession.textContent =
+                session.date + " - " +
+                session.subject + " - " +
+                session.time + " - " +
+                duration + " hours";
+
+            sessionList.appendChild(newSession);
+        }
+
+        // Load previously saved sessions.
         function loadStudySessions() {
             try {
                 const savedSessions = JSON.parse(
@@ -215,21 +283,11 @@ document.addEventListener("DOMContentLoaded", function () {
             } catch (error) {
                 console.error("Could not load saved study sessions:", error);
             }
+
+            updateWeeklyProgress();
         }
 
-        // Add a study session to the page.
-        function displayStudySession(session) {
-            const newSession = document.createElement("li");
-
-            newSession.textContent =
-                session.date + " - " +
-                session.subject + " - " +
-                session.time;
-
-            sessionList.appendChild(newSession);
-        }
-
-        // Save a new study session in localStorage.
+        // Save a new study session.
         function saveStudySession(session) {
             try {
                 const savedSessions = JSON.parse(
@@ -251,10 +309,10 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         }
 
-        // Load previously saved sessions when the page opens.
+        // Load saved sessions when the page opens.
         loadStudySessions();
 
-        // Handle the study session form.
+        // Handle new study session submissions.
         studyForm.addEventListener("submit", function (event) {
             event.preventDefault();
 
@@ -267,10 +325,14 @@ document.addEventListener("DOMContentLoaded", function () {
             const time =
                 document.getElementById("study-time").value;
 
-            // Check that all required information is entered.
-            if (!subject || !date || !time) {
+            const duration =
+                Number(document.getElementById("study-duration").value);
+
+            if (!subject || !date || !time || !duration ||
+                duration < 0.25 || duration > 8) {
+
                 formError.textContent =
-                    "Please enter a subject, date, and time before adding your study session.";
+                    "Please enter a subject, date, time, and a study duration between 0.25 and 8 hours.";
                 return;
             }
 
@@ -279,12 +341,13 @@ document.addEventListener("DOMContentLoaded", function () {
             const newSession = {
                 subject: subject,
                 date: date,
-                time: time
+                time: time,
+                duration: duration
             };
 
-            // Save and display the new session.
             if (saveStudySession(newSession)) {
                 displayStudySession(newSession);
+                updateWeeklyProgress();
                 studyForm.reset();
             } else {
                 formError.textContent =

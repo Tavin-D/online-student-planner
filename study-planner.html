@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -40,10 +39,17 @@
             <p>My goal is to study for 8 hours this week.</p>
 
             <div class="progress" role="progressbar"
+                 id="weekly-progress"
                  aria-label="Weekly study goal progress"
-                 aria-valuenow="3" aria-valuemin="0" aria-valuemax="8">
-                <div class="progress-bar" style="width: 37.5%">3 of 8 hours</div>
+                 aria-valuenow="0" aria-valuemin="0" aria-valuemax="8">
+                <div class="progress-bar" id="weekly-progress-bar" style="width: 0%">
+                    0 of 8 hours
+                </div>
             </div>
+
+            <p id="weekly-progress-text" aria-live="polite" class="mt-2">
+                You have studied 0 of your 8 weekly goal hours.
+            </p>
         </section>
 
         <!-- Add a study session -->
@@ -65,6 +71,13 @@
                 <div class="mb-3">
                     <label for="study-time" class="form-label">Study Time</label>
                     <input type="time" id="study-time" class="form-control" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="study-duration" class="form-label">Study Duration (hours)</label>
+                    <input type="number" id="study-duration" class="form-control"
+                           min="0.25" max="8" step="0.25"
+                           placeholder="Example: 1.5" required>
                 </div>
 
                 <button type="submit" class="btn btn-primary">Add Study Session</button>
