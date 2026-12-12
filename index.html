@@ -42,7 +42,7 @@
             <div class="col-md-4">
                 <div class="planner-card">
                     <h2>Upcoming Assignments</h2>
-                    <p class="display-6" id="assignment-count">3</p>
+                    <p class="display-6" id="assignment-count" aria-live="polite">3</p>
                     <p>Assignments to work on</p>
                 </div>
             </div>
@@ -103,25 +103,37 @@
     <!-- Custom JavaScript -->
     <script src="js/script.js" defer></script>
 
-    <!-- Update the completed assignment count from saved data -->
+    <!-- Update dashboard assignment counts from saved data -->
     <script>
         document.addEventListener("DOMContentLoaded", function () {
             const completedCount = document.getElementById("completed-count");
+            const assignmentCount = document.getElementById("assignment-count");
 
-            if (completedCount) {
-                try {
-                    const savedAssignments = JSON.parse(
-                        localStorage.getItem("studentPlannerCompleted") || "[]"
-                    );
+            try {
+                const savedAssignments = JSON.parse(
+                    localStorage.getItem("studentPlannerCompleted") || "[]"
+                );
 
-                    completedCount.textContent = Array.isArray(savedAssignments)
-                        ? savedAssignments.length
-                        : 0;
+                const completedTotal = Array.isArray(savedAssignments)
+                    ? savedAssignments.length
+                    : 0;
 
-                } catch (error) {
-                    completedCount.textContent = "0";
-                    console.error("Could not load completed assignments:", error);
+                const totalAssignments = 3;
+                const upcomingTotal = Math.max(totalAssignments - completedTotal, 0);
+
+                if (completedCount) {
+                    completedCount.textContent = completedTotal;
                 }
+
+                if (assignmentCount) {
+                    assignmentCount.textContent = upcomingTotal;
+                }
+
+            } catch (error) {
+                if (completedCount) completedCount.textContent = "0";
+                if (assignmentCount) assignmentCount.textContent = "3";
+
+                console.error("Could not load assignment counts:", error);
             }
         });
     </script>
