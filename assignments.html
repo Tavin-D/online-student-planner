@@ -19,7 +19,7 @@
 
                 <div class="navbar-nav ms-auto">
                     <a class="nav-link" href="index.html">Dashboard</a>
-                    <a class="nav-link active" href="assignments.html">Assignments</a>
+                    <a class="nav-link active" href="assignments.html" aria-current="page">Assignments</a>
                     <a class="nav-link" href="study-planner.html">Study Planner</a>
                 </div>
             </div>
@@ -52,6 +52,11 @@
                 <option value="In Progress">In Progress</option>
                 <option value="Completed">Completed</option>
             </select>
+
+            <!-- Live assignment result count -->
+            <p id="assignment-results" class="mt-3 mb-0" aria-live="polite">
+                Showing 3 assignments
+            </p>
         </section>
 
         <!-- Assignment list -->
