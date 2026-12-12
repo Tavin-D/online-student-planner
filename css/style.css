@@ -6,6 +6,7 @@ body {
     color: #263247;
     font-family: Arial, sans-serif;
     margin: 0;
+    line-height: 1.6;
 }
 
 /* Navigation bar */
@@ -23,6 +24,12 @@ body {
     margin-left: 15px;
 }
 
+.nav-link:hover,
+.nav-link:focus {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
 /* Main page headings */
 h1 {
     color: #243b64;
@@ -34,6 +41,7 @@ h2 {
     font-size: 20px;
     font-weight: bold;
     margin-bottom: 15px;
+    color: #243b64;
 }
 
 /* Reusable content cards */
@@ -59,12 +67,12 @@ h2 {
     color: #805900;
 }
 
-.not-started {
+.status-badge.not-started {
     background-color: #e6eaf1;
     color: #40516b;
 }
 
-.completed {
+.status-badge.completed {
     background-color: #d9f3e2;
     color: #176b38;
 }
@@ -80,6 +88,15 @@ h2 {
     border-color: #243b64;
 }
 
+/* Visible keyboard focus for accessibility */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid #e09b25;
+    outline-offset: 3px;
+}
+
 /* Tables */
 .table {
     vertical-align: middle;
@@ -90,6 +107,11 @@ h2 {
     background-color: #315b9a;
 }
 
+/* Study session list */
+#study-session-list li {
+    margin-bottom: 10px;
+}
+
 /* Footer */
 footer {
     background-color: #243b64;
@@ -97,7 +119,15 @@ footer {
     margin-top: 50px;
 }
 
-/* Responsive layout for smaller screens */
+/* Flexbox layout for quick links */
+.quick-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+/* Responsive layout for tablets and smaller screens */
 @media (max-width: 768px) {
     .navbar-nav {
         margin-top: 10px;
@@ -114,12 +144,27 @@ footer {
     h1 {
         font-size: 27px;
     }
+
+    .table {
+        font-size: 14px;
+    }
 }
 
-/* Flexbox layout for quick links */
-.quick-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    align-items: center;
+/* Responsive layout for small phones */
+@media (max-width: 480px) {
+    .planner-card {
+        padding: 15px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+
+    .navbar-brand {
+        font-size: 20px;
+    }
+
+    .btn {
+        margin-bottom: 8px;
+    }
 }

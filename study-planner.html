@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -20,7 +21,7 @@
                 <div class="navbar-nav ms-auto">
                     <a class="nav-link" href="index.html">Dashboard</a>
                     <a class="nav-link" href="assignments.html">Assignments</a>
-                    <a class="nav-link active" href="study-planner.html">Study Planner</a>
+                    <a class="nav-link active" href="study-planner.html" aria-current="page">Study Planner</a>
                 </div>
             </div>
         </nav>
@@ -73,10 +74,7 @@
         <!-- Scheduled sessions -->
         <section class="planner-card">
             <h2>My Scheduled Sessions</h2>
-            <ul id="study-session-list">
-                <li>Monday - Web Development - 6:00 PM</li>
-                <li>Wednesday - Programming - 7:00 PM</li>
-                <li>Friday - Cloud Computing - 5:00 PM</li>
+            <ul id="study-session-list" aria-live="polite">
             </ul>
         </section>
 
