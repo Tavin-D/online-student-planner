@@ -254,17 +254,31 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         }
 
-        // Display a saved study session.
-        function displayStudySession(session) {
+        // Display a saved study session with a delete button.
+        function displayStudySession(session, index) {
             const newSession = document.createElement("li");
+            const sessionDetails = document.createElement("span");
+            const deleteButton = document.createElement("button");
 
             const duration = Number(session.duration) || 0;
 
-            newSession.textContent =
+            sessionDetails.textContent =
                 session.date + " - " +
                 session.subject + " - " +
                 session.time + " - " +
                 duration + " hours";
+
+            deleteButton.textContent = "Delete";
+            deleteButton.type = "button";
+            deleteButton.className = "btn btn-sm btn-outline-danger ms-2";
+            deleteButton.dataset.sessionIndex = index;
+            deleteButton.setAttribute(
+                "aria-label",
+                "Delete " + session.subject + " study session"
+            );
+
+            newSession.appendChild(sessionDetails);
+            newSession.appendChild(deleteButton);
 
             sessionList.appendChild(newSession);
         }
@@ -276,8 +290,10 @@ document.addEventListener("DOMContentLoaded", function () {
                     localStorage.getItem(sessionStorageKey) || "[]"
                 );
 
-                savedSessions.forEach(function (session) {
-                    displayStudySession(session);
+                sessionList.innerHTML = "";
+
+                savedSessions.forEach(function (session, index) {
+                    displayStudySession(session, index);
                 });
 
             } catch (error) {
@@ -311,6 +327,39 @@ document.addEventListener("DOMContentLoaded", function () {
 
         // Load saved sessions when the page opens.
         loadStudySessions();
+
+        // Handle deleting a study session.
+        sessionList.addEventListener("click", function (event) {
+            if (!event.target.matches("button[data-session-index]")) return;
+
+            const sessionIndex = Number(event.target.dataset.sessionIndex);
+
+            try {
+                const savedSessions = JSON.parse(
+                    localStorage.getItem(sessionStorageKey) || "[]"
+                );
+
+                if (
+                    !Number.isInteger(sessionIndex) ||
+                    sessionIndex < 0 ||
+                    sessionIndex >= savedSessions.length
+                ) {
+                    return;
+                }
+
+                savedSessions.splice(sessionIndex, 1);
+
+                localStorage.setItem(
+                    sessionStorageKey,
+                    JSON.stringify(savedSessions)
+                );
+
+                loadStudySessions();
+
+            } catch (error) {
+                console.error("Could not delete study session:", error);
+            }
+        });
 
         // Handle new study session submissions.
         studyForm.addEventListener("submit", function (event) {
@@ -346,8 +395,7 @@ document.addEventListener("DOMContentLoaded", function () {
             };
 
             if (saveStudySession(newSession)) {
-                displayStudySession(newSession);
-                updateWeeklyProgress();
+                loadStudySessions();
                 studyForm.reset();
             } else {
                 formError.textContent =
